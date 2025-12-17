@@ -27,4 +27,29 @@ function fetchOne($conn, $sql, $types = null, $params = []) {
     $rows = fetchAll($conn, $sql, $types, $params);
     return $rows[0] ?? null;
 }
+// Function to fetch single row (MySQLi version)
+function fetchSingle($conn, $sql, $params = []) {
+    $stmt = $conn->prepare($sql);
+    
+    if (!empty($params)) {
+        $types = str_repeat('s', count($params));
+        $stmt->bind_param($types, ...$params);
+    }
+    
+    $stmt->execute();
+    $result = $stmt->get_result();
+    return $result->fetch_assoc();
+}
+
+// Function to execute query
+function executeQuery($conn, $sql, $params = []) {
+    $stmt = $conn->prepare($sql);
+    
+    if (!empty($params)) {
+        $types = str_repeat('s', count($params));
+        $stmt->bind_param($types, ...$params);
+    }
+    
+    return $stmt->execute();
+}
 ?>

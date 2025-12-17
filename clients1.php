@@ -165,7 +165,7 @@ body {
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
 <div class="container-fluid">
-    <a class="navbar-brand" href="#"><i class="fas fa-boxes me-2"></i>ERP - Stock</a>
+    <a class="navbar-brand" href="employee.php"><i class="fas fa-boxes me-2"></i>ERP - Stock</a>
     <div class="d-flex align-items-center">
         <a class="btn btn-light btn-sm me-2" href="products1.php"><i class="fas fa-cubes me-1"></i>Produits</a>
         <a class="btn btn-orders btn-sm me-2" href="orders1.php"><i class="fas fa-shopping-cart me-1"></i>Commandes</a>

@@ -1,7 +1,6 @@
 <?php
 require "db.php";
 
-// Redirection si non loggé
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
@@ -36,7 +35,6 @@ if (isset($_GET['export']) && $_GET['export'] == 'excel') {
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment; filename="performance_employes_' . date('Y-m-d') . '.xls"');
     
-    // Fetch data for export
     $performance_data = fetchAll($conn, "
         SELECT 
             u.username AS employee_name,
@@ -112,198 +110,58 @@ $stats = fetchAll($conn, "
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Performance des Employés - ERP</title>
+<title>Performance | VAULTA</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<style>
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
-}
-
-.dashboard-card {
-    background: white;
-    border-radius: 15px;
-    border: none;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-    transition: all 0.3s ease;
-}
-
-.dashboard-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 35px rgba(0,0,0,0.15);
-}
-
-.navbar-brand {
-    font-weight: 600;
-}
-
-.stats-card {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-radius: 15px;
-    border: none;
-    transition: transform 0.3s ease;
-}
-
-.stats-card:hover {
-    transform: translateY(-3px);
-}
-
-.btn-performance {
-    background: linear-gradient(135deg, #28a745, #20c997);
-    color: white;
-    border: none;
-    padding: 8px 20px;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-}
-
-.btn-performance:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
-    color: white;
-}
-
-.btn-orders {
-    background: linear-gradient(135deg, #ff6b6b, #ee5a52);
-    color: white;
-    border: none;
-    padding: 8px 20px;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-}
-
-.btn-orders:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
-    color: white;
-}
-
-.stats-icon {
-    font-size: 2.5rem;
-    opacity: 0.8;
-}
-
-.product-table {
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-.alert-stock {
-    border-radius: 12px;
-    border: none;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-}
-
-.chart-container {
-    position: relative;
-    height: 300px;
-    width: 100%;
-}
-.btn-performance {
-    background: linear-gradient(135deg, #28a745, #20c997);
-    color: white;
-    border: none;
-    padding: 8px 20px;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-}
-
-.btn-performance:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
-    color: white;
-}
-/* Bouton Fournisseurs - Orange/Warning */
-.btn-suppliers {
-    background: linear-gradient(135deg, #ffc107, #fd7e14);
-    color: white;
-    border: none;
-    padding: 8px 20px;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-}
-
-.btn-suppliers:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
-    color: white;
-}
-
-/* Bouton Employés - Bleu/Info */
-.btn-employees {
-    background: linear-gradient(135deg, #17a2b8, #138496);
-    color: white;
-    border: none;
-    padding: 8px 20px;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-}
-
-.btn-employees:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
-    color: white;
-}
-
-/* Bouton Clients - Violet/Primary */
-.btn-clients {
-    background: linear-gradient(135deg, #6f42c1, #e83e8c);
-    color: white;
-    border: none;
-    padding: 8px 20px;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-}
-
-.btn-clients:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(111, 66, 193, 0.3);
-    color: white;
-}
-</style>   
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-<div class="container-fluid">
-    <a class="navbar-brand" href="#"><i class="fas fa-boxes me-2"></i>ERP - Stock</a>
-    <div class="d-flex align-items-center">
-        <a class="btn btn-light btn-sm me-2" href="products.php"><i class="fas fa-cubes me-1"></i>Produits</a>
-        <a class="btn btn-orders btn-sm me-2" href="orders.php"><i class="fas fa-shopping-cart me-1"></i>Commandes</a>
-<a class="btn btn-performance btn-sm me-2" href="emp_perf.php"><i class="fas fa-trophy me-1"></i>Performance</a>
-<a class="btn btn-suppliers btn-sm me-2" href="suppliers.php"><i class="fas fa-truck me-1"></i>Fournisseurs</a>
-<a class="btn btn-employees btn-sm me-2" href="users.php"><i class="fas fa-user-tie me-1"></i>Employés</a>
-<a class="btn btn-clients btn-sm me-2" href="clients.php"><i class="fas fa-users me-1"></i>Clients</a>
+<!-- VAULTA Loader -->
+<div id="vaulta-loader"></div>
 
-
-
-        <span class="navbar-text me-3"><i class="fas fa-user me-1"></i><?=htmlspecialchars($_SESSION['username'])?></span>
-        <a class="btn btn-outline-light btn-sm" href="logout.php"><i class="fas fa-sign-out-alt me-1"></i>Déconnexion</a>
-    </div>
+<!-- Loading Overlay -->
+<div id="loading-overlay">
+    <div class="loading-spinner"></div>
 </div>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="dashboard.php">VAULTA</a>
+        <div class="d-flex align-items-center">
+            <a class="btn btn-nav me-2" href="products.php"><i class="fas fa-cubes me-1"></i>Produits</a>
+            <a class="btn btn-nav me-2" href="orders.php"><i class="fas fa-shopping-cart me-1"></i>Commandes</a>
+            <a class="btn btn-nav me-2 active" href="emp_perf.php"><i class="fas fa-trophy me-1"></i>Performance</a>
+            <a class="btn btn-nav me-2" href="fournisseur.php"><i class="fas fa-truck me-1"></i>Fournisseurs</a>
+            <a class="btn btn-nav me-2" href="users.php"><i class="fas fa-user-tie me-1"></i>Employés</a>
+            <a class="btn btn-nav me-2" href="clients.php"><i class="fas fa-users me-1"></i>Clients</a>
+            <a class="btn btn-nav me-2" href="diagrams.php">
+                <i class="fas fa-chart-pie me-1"></i>Analytics
+            </a>
+            <span class="navbar-text me-3"><i class="fas fa-user me-1"></i><?=htmlspecialchars($_SESSION['username'])?></span>
+            <a class="btn btn-outline-light btn-sm" href="logout.php"><i class="fas fa-sign-out-alt me-1"></i>Déconnexion</a>
+        </div>
+    </div>
 </nav>
 
-<div class="container my-4">
+<div class="container my-5">
 
     <!-- Header Section -->
     <div class="row mb-4">
         <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <h2 class="mb-1"><i class="fas fa-trophy text-warning me-2"></i>Performance des Employés</h2>
-                    <p class="text-muted mb-0">Analyse des ventes et productivité par employé</p>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="page-header">
+                    <h2><i class="fas fa-trophy text-primary me-2"></i>Performance des Employés</h2>
+                    <p class="text-muted mb-0">Analyse des ventes et productivité par employé • <?=$date_label?></p>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <a href="dashboard.php" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Retour</a>
-                    <span class="period-badge">
-                        <i class="fas fa-calendar me-1"></i><?=$date_label?>
-                    </span>
-                    <a href="?export=excel&period=<?=$_GET['period'] ?? ''?>" class="export-btn">
-                        <i class="fas fa-file-excel me-1"></i>Export Excel
+                    <a href="?export=excel<?=isset($_GET['period']) ? '&period=' . $_GET['period'] : ''?>" 
+                       class="btn btn-success btn-sm">
+                        <i class="fas fa-file-excel me-1"></i>Exporter Excel
+                    </a>
+                    <a href="dashboard.php" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i>Retour
                     </a>
                 </div>
             </div>
@@ -313,61 +171,53 @@ body {
     <!-- Statistics Cards -->
     <div class="row mb-4">
         <div class="col-md-3">
-            <div class="card performance-card">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h4 class="mb-0"><?=$stats['total_employees']?></h4>
-                            <p class="mb-0">Employés Actifs</p>
-                        </div>
-                        <div class="stats-icon">
-                            <i class="fas fa-users"></i>
-                        </div>
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0"><?=$stats['total_employees']?></h4>
+                        <p class="mb-0">Employés Actifs</p>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="fas fa-users"></i>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card performance-card">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h4 class="mb-0"><?=$stats['total_orders_processed']?></h4>
-                            <p class="mb-0">Commandes Traitées</p>
-                        </div>
-                        <div class="stats-icon">
-                            <i class="fas fa-shopping-cart"></i>
-                        </div>
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0"><?=$stats['total_orders_processed']?></h4>
+                        <p class="mb-0">Commandes Traitées</p>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="fas fa-shopping-cart"></i>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card performance-card">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h4 class="mb-0"><?=$stats['total_products_sold']?></h4>
-                            <p class="mb-0">Produits Vendus</p>
-                        </div>
-                        <div class="stats-icon">
-                            <i class="fas fa-boxes"></i>
-                        </div>
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0"><?=$stats['total_products_sold']?></h4>
+                        <p class="mb-0">Produits Vendus</p>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="fas fa-boxes"></i>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card performance-card">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h4 class="mb-0"><?=number_format($stats['total_revenue_generated'], 2)?> MAD</h4>
-                            <p class="mb-0">Revenu Généré</p>
-                        </div>
-                        <div class="stats-icon">
-                            <i class="fas fa-money-bill-wave"></i>
-                        </div>
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0"><?=number_format($stats['total_revenue_generated'], 2)?> MAD</h4>
+                        <p class="mb-0">Revenu Généré</p>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="fas fa-money-bill-wave"></i>
                     </div>
                 </div>
             </div>
@@ -377,16 +227,20 @@ body {
     <!-- Period Filter -->
     <div class="row mb-4">
         <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="card-title"><i class="fas fa-filter me-2"></i>Filtrer par période</h6>
-                    <div class="btn-group" role="group">
-                        <a href="?" class="btn btn-outline-primary <?=!isset($_GET['period']) ? 'active' : ''?>">Toutes</a>
-                        <a href="?period=today" class="btn btn-outline-primary <?=($_GET['period'] ?? '') == 'today' ? 'active' : ''?>">Aujourd'hui</a>
-                        <a href="?period=week" class="btn btn-outline-primary <?=($_GET['period'] ?? '') == 'week' ? 'active' : ''?>">Cette semaine</a>
-                        <a href="?period=month" class="btn btn-outline-primary <?=($_GET['period'] ?? '') == 'month' ? 'active' : ''?>">Ce mois</a>
-                        <a href="?period=last_month" class="btn btn-outline-primary <?=($_GET['period'] ?? '') == 'last_month' ? 'active' : ''?>">Mois dernier</a>
-                    </div>
+            <div class="dashboard-card p-4">
+                <h5 class="mb-3"><i class="fas fa-filter text-primary me-2"></i>Filtrer par période</h5>
+                <div class="btn-group" role="group">
+                    <a href="?" class="btn btn-outline-primary <?=!isset($_GET['period']) ? 'active' : ''?>">Toutes les périodes</a>
+                    <a href="?period=today" class="btn btn-outline-primary <?=($_GET['period'] ?? '') == 'today' ? 'active' : ''?>">Aujourd'hui</a>
+                    <a href="?period=week" class="btn btn-outline-primary <?=($_GET['period'] ?? '') == 'week' ? 'active' : ''?>">Cette semaine</a>
+                    <a href="?period=month" class="btn btn-outline-primary <?=($_GET['period'] ?? '') == 'month' ? 'active' : ''?>">Ce mois</a>
+                    <a href="?period=last_month" class="btn btn-outline-primary <?=($_GET['period'] ?? '') == 'last_month' ? 'active' : ''?>">Mois dernier</a>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Période sélectionnée : <span class="fw-semibold"><?=$date_label?></span>
+                    </small>
                 </div>
             </div>
         </div>
@@ -395,22 +249,23 @@ body {
     <!-- Employee Performance Table -->
     <div class="row">
         <div class="col-12">
-            <div class="card">
+            <div class="dashboard-card">
                 <div class="card-header bg-light">
-                    <h5 class="mb-0"><i class="fas fa-ranking-star me-2"></i>Classement des Employés</h5>
+                    <h5 class="mb-0"><i class="fas fa-ranking-star text-primary me-2"></i>Classement des Employés</h5>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-0">
                     <?php if (empty($performance_data)): ?>
-                        <div class="text-center py-5">
-                            <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
-                            <h5 class="text-muted">Aucune donnée de performance disponible</h5>
-                            <p class="text-muted">Les employés n'ont pas encore traité de commandes pour cette période.</p>
+                        <div class="empty-state">
+                            <i class="fas fa-chart-bar"></i>
+                            <h5>Aucune donnée de performance disponible</h5>
+                            <p class="mb-4">Les employés n'ont pas encore traité de commandes pour cette période.</p>
+                            <a href="?" class="btn btn-primary">Voir toutes les périodes</a>
                         </div>
                     <?php else: ?>
                     
                     <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead class="table-light">
+                        <table class="table table-striped table-hover mb-0">
+                            <thead>
                                 <tr>
                                     <th width="80">Classement</th>
                                     <th>Employé</th>
@@ -424,28 +279,28 @@ body {
                             <tbody>
                                 <?php $rank = 1; ?>
                                 <?php foreach($performance_data as $employee): ?>
-                                <tr class="employee-card">
+                                <tr>
                                     <td>
                                         <div class="rank-badge <?='rank-' . ($rank <= 3 ? $rank : 'other')?>">
                                             <?=$rank++?>
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="fw-bold"><?=htmlspecialchars($employee['employee_name'])?></div>
+                                        <div class="employee-name"><?=htmlspecialchars($employee['employee_name'])?></div>
                                         <small class="text-muted">ID: <?=$employee['employee_id']?></small>
                                     </td>
                                     <td>
                                         <i class="fas fa-envelope text-muted me-1"></i>
-                                        <?=htmlspecialchars($employee['employee_email'])?>
+                                        <span class="text-muted"><?=htmlspecialchars($employee['employee_email'])?></span>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge bg-primary fs-6"><?=$employee['total_orders']?></span>
+                                        <span class="badge bg-primary"><?=$employee['total_orders']?></span>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge bg-success fs-6"><?=$employee['total_products_sold']?></span>
+                                        <span class="badge bg-success"><?=$employee['total_products_sold']?></span>
                                     </td>
                                     <td class="text-center">
-                                        <span class="fw-bold text-success"><?=number_format($employee['total_revenue'], 2)?> MAD</span>
+                                        <span class="revenue-amount text-success"><?=number_format($employee['total_revenue'], 2)?> MAD</span>
                                     </td>
                                     <td>
                                         <?php if ($employee['products_breakdown']): ?>
@@ -462,7 +317,7 @@ body {
                                                 ?>
                                             </div>
                                         <?php else: ?>
-                                            <span class="text-muted">Aucun produit</span>
+                                            <span class="text-muted">—</span>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -471,21 +326,97 @@ body {
                         </table>
                     </div>
                     
+                    <!-- Table Summary -->
+                    <div class="border-top p-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Affichage de <?=count($performance_data)?> employé<?=count($performance_data) > 1 ? 's' : ''?> • 
+                                    Période : <?=$date_label?>
+                                </small>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <small class="text-muted">
+                                    Revenu total : <span class="fw-semibold text-success"><?=number_format($stats['total_revenue_generated'], 2)?> MAD</span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <?php endif; ?>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
+<!-- Quick Actions Button -->
+<div class="quick-actions">
+    <button class="quick-action-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Retour en haut">
+        <i class="fas fa-arrow-up"></i>
+    </button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// Simple animation for cards
 document.addEventListener('DOMContentLoaded', function() {
-    const cards = document.querySelectorAll('.employee-card');
-    cards.forEach((card, index) => {
-        card.style.animationDelay = (index * 0.1) + 's';
+    // Hide loading overlay
+    setTimeout(() => {
+        document.getElementById('loading-overlay').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('loading-overlay').style.display = 'none';
+        }, 300);
+    }, 800);
+    
+    // Add scroll to top button functionality
+    const scrollBtn = document.querySelector('.quick-action-btn');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+            scrollBtn.classList.add('visible');
+        } else {
+            scrollBtn.classList.remove('visible');
+        }
+    });
+    
+    // Table row hover enhancement
+    const tableRows = document.querySelectorAll('tbody tr');
+    tableRows.forEach(row => {
+        row.addEventListener('mouseenter', () => {
+            row.style.transform = 'translateX(4px)';
+        });
+        
+        row.addEventListener('mouseleave', () => {
+            row.style.transform = 'translateX(0)';
+        });
+    });
+    
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Esc to go back to dashboard
+        if (e.key === 'Escape') {
+            window.location.href = 'dashboard.php';
+        }
+        // Ctrl/Cmd + E for export
+        if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+            e.preventDefault();
+            window.location.href = '?export=excel<?=isset($_GET['period']) ? '&period=' . $_GET['period'] : ''?>';
+        }
+    });
+    
+    // Show keyboard shortcut hint
+    setTimeout(() => {
+        console.log('💡 Astuce : Utilisez Échap pour retourner au tableau de bord ou Ctrl+E pour exporter en Excel.');
+    }, 2000);
+    
+    // Highlight active period filter button
+    const periodButtons = document.querySelectorAll('.btn-group .btn');
+    periodButtons.forEach(btn => {
+        if (btn.classList.contains('active')) {
+            btn.style.backgroundColor = '#F97316';
+            btn.style.borderColor = '#F97316';
+            btn.style.color = 'white';
+        }
     });
 });
 </script>
